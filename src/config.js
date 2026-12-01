@@ -13,7 +13,7 @@ export const firebaseConfig = {
 
 // Google accounts allowed into the facilitator console.
 // Keep this list in sync with isAdmin() in firestore.rules.
-export const ADMIN_EMAILS = ['john@drvoz.com', 'javoz@uic.edu', 'elitzsey@uic.edu'];
+export const ADMIN_EMAILS = ['john@drvoz.com', 'javoz@uic.edu', 'elitzsey@uic.edu', 'simjockey@gmail.com'];
 
 export const TEAM_COUNT = 6;
 export const TEAM_IDS = Array.from({ length: TEAM_COUNT }, (_, i) => `t${i + 1}`);

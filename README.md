@@ -66,7 +66,7 @@ While `src/config.js` still says `REPLACE_ME`, the app runs in **demo mode**. Da
    ```bash
    npm install -g firebase-tools     # once
    firebase login
-   firebase use --add                # pick your project, alias "default"
+
    npm run deploy                    # builds, then deploys hosting and firestore rules
    ```
 7. **Open the site.** It's at `https://<project-id>.web.app`. Google sign-in works there automatically. To serve it from another domain, add that domain under **Authentication → Settings → Authorized domains**.

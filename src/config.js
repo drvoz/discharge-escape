@@ -3,12 +3,12 @@
 // These web keys are not secrets; access is controlled by firestore.rules.
 // While apiKey still says REPLACE_ME the app runs in local DEMO mode.
 export const firebaseConfig = {
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME.firebaseapp.com',
-  projectId: 'REPLACE_ME',
-  storageBucket: 'REPLACE_ME.appspot.com',
-  messagingSenderId: 'REPLACE_ME',
-  appId: 'REPLACE_ME',
+  apiKey: 'AIzaSyBhoOotgwjJlvJJV0p1dgURDyPQon90YiA',
+  authDomain: 'equimed-escape.firebaseapp.com',
+  projectId: 'equimed-escape',
+  storageBucket: 'equimed-escape.firebasestorage.app',
+  messagingSenderId: '518309301504',
+  appId: '1:518309301504:web:641ad4bb60934238b277e5',
 };
 
 // Google accounts allowed into the facilitator console.

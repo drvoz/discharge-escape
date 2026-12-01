@@ -23,12 +23,18 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Write service account key
-        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
-      - name: Deploy hosting and Firestore rules
+      - name: Check the key secret
         env:
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing or empty. Add it under Settings > Secrets and variables > Actions (exact name, uppercase)."
+            exit 1
+          fi
+          echo "$SA" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d.get('type')=='service_account' and d.get('private_key'), 'not a service account key'; print('Key OK for', d['client_email'])"
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Deploy hosting and Firestore rules
         run: npx firebase deploy --only hosting,firestore:rules --project equimed-escape --non-interactive
-      - name: Remove key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/sa.json"

@@ -5,7 +5,7 @@ service cloud.firestore {
     // Keep in sync with ADMIN_EMAILS in src/config.js
     function isAdmin() {
       return request.auth != null && request.auth.token.email != null
-        && request.auth.token.email.lower() in ['john@drvoz.com', 'javoz@uic.edu'];
+        && request.auth.token.email.lower() in ['john@drvoz.com', 'javoz@uic.edu', 'elitzsey@uic.edu'];
     }
     function signedIn() { return request.auth != null; }
 

@@ -1,4 +1,4 @@
-# EquIMED Discharge Escape Room
+# Erica's Interactive — EquIMED Discharge Escape Room
 
 A live, team-based web game for the M1/M2 lunch and learn. Six teams of three keep **Darnell Vance**, a 54-year-old uninsured warehouse worker discharged from a Peoria ED, out of the hospital for 30 days on **$45 a month**. The team with the best score wins.
 

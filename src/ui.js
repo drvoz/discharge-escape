@@ -36,7 +36,7 @@ export function ticker(fn) {
 
 export function header(subtitle = '') {
   return `<header class="topbar">
-    <a class="brand" href="#/"><span class="eyebrow">UICOMP · EQUIMED</span><span class="brand-title">Discharge Escape Room</span></a>
+    <a class="brand" href="#/"><span class="eyebrow">UICOMP · EQUIMED</span><span class="brand-title">Erica&#39;s Interactive</span></a>
     <div class="topbar-right">${subtitle}</div>
   </header>`;
 }

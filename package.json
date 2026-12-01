@@ -1,7 +1,7 @@
 {
   "name": "discharge-escape",
   "version": "1.0.0",
-  "description": "EquIMED Discharge Escape Room — live team game",
+  "description": "Erica's Interactive — EquIMED Discharge Escape Room, live team game",
   "scripts": {
     "test": "node --test test/*.test.js",
     "dev": "vite",

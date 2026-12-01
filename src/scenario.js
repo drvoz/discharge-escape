@@ -1,5 +1,5 @@
 // =============================================================================
-// EquIMED Discharge Escape Room — scenario content
+// Erica's Interactive (EquIMED Discharge Escape Room) — scenario content
 // -----------------------------------------------------------------------------
 // This is the ONE file to edit as the course iterates. Everything students see
 // (case, rounds, decisions, options, costs, points, feedback) lives here.

@@ -23,7 +23,7 @@ export function renderBoard(app, be, code) {
     const joined = Object.keys(st.members).length;
     patch(main, `
       <header class="board-head">
-        <div><span class="eyebrow light">UICOMP · EQUIMED · DISCHARGE ESCAPE ROOM</span><h1>${esc(p.title)}</h1></div>
+        <div><span class="eyebrow light">UICOMP · EQUIMED · ERICA&#39;S INTERACTIVE</span><h1>${esc(p.title)}</h1></div>
         <div class="board-timer"><span id="timer"></span></div>
       </header>
       ${p.kind === 'lobby' || p.kind === 'brief' ? `<div class="board-join">

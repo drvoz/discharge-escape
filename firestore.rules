@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Keep in sync with ADMIN_EMAILS in src/config.js
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email.lower() in ['john@drvoz.com', 'javoz@uic.edu'];
+    }
+    function signedIn() { return request.auth != null; }
+
+    match /sessions/{code} {
+      function session() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
+      function memberPath() { return /databases/$(database)/documents/sessions/$(code)/members/$(request.auth.uid); }
+      function myTeam() { return get(memberPath()).data.team; }
+      function isMember() { return signedIn() && exists(memberPath()); }
+
+      allow read: if signedIn();
+      allow write: if isAdmin();
+
+      // One doc per student (doc id = their anonymous uid)
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.team in ['t1','t2','t3','t4','t5','t6']
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+        // Students may change role any time but may only switch team before Round 1
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.team in ['t1','t2','t3','t4','t5','t6']
+          && (request.resource.data.team == resource.data.team || session().phase in ['lobby', 'brief']);
+        allow delete: if isAdmin();
+      }
+
+      // Committed decisions: create-once, own team only, only while that round is open.
+      // Teams can read only their own decisions; the facilitator reads all.
+      match /decisions/{id} {
+        allow read: if isAdmin() || (isMember() && resource.data.team == myTeam());
+        allow create: if isMember()
+          && request.resource.data.team == myTeam()
+          && id == request.resource.data.team + '_' + request.resource.data.decisionId
+          && request.resource.data.round == session().phase
+          && request.resource.data.by == request.auth.uid
+          && (!('note' in request.resource.data) || request.resource.data.note.size() <= 600);
+        allow update, delete: if isAdmin();
+      }
+
+      // Readout answers: one doc per team, editable by that team during readout
+      match /readouts/{team} {
+        allow read: if isAdmin() || (isMember() && team == myTeam());
+        allow write: if isAdmin() || (isMember() && team == myTeam() && session().phase == 'readout');
+      }
+
+      // Facilitator bonus points
+      match /bonus/{team} {
+        allow read: if signedIn();
+        allow write: if isAdmin();
+      }
+
+      // Leaderboard published by the facilitator console
+      match /public/{doc} {
+        allow read: if signedIn();
+        allow write: if isAdmin();
+      }
+    }
+  }
+}

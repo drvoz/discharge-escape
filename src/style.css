@@ -165,3 +165,26 @@ table.teams { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: .7rem 1.2rem; border-radius: 8px; z-index: 50; }
 .toast.bad { background: var(--red); }
 .mode-banner { position: fixed; bottom: 0; right: 0; background: var(--gold); color: var(--navy); font-size: .7rem; font-weight: 700; letter-spacing: .08em; padding: .25rem .6rem; border-top-left-radius: 6px; z-index: 40; }
+
+/* Student guidance */
+.howto { list-style: none; padding: 0; margin: .6rem 0 1rem; display: grid; gap: .55rem; }
+.howto li { display: flex; gap: .7rem; align-items: flex-start; }
+.howto .num-circle { flex: none; width: 28px; height: 28px; font-size: .85rem; margin: 0; }
+.howto b { display: block; color: var(--navy); }
+.howto span { font-size: .92rem; }
+.tasks { background: var(--cool); border-left: 5px solid var(--navy); }
+.tasks p { margin: .2rem 0 .5rem; }
+.tasklist { margin: 0; padding-left: 1.2rem; }
+.tasklist li { margin: .3rem 0; }
+.tasklist li a { color: var(--navy); }
+.tasklist li.ok a { color: var(--slate2); text-decoration: line-through; }
+.tasklist .who { margin-left: .4rem; font-size: .78rem; color: var(--slate); font-weight: 700; }
+.tasklist li.ok .who { color: var(--green); }
+.you { display: inline-block; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .08em; padding: .12rem .45rem; border-radius: 4px; }
+.research { background: var(--cream); border-radius: 8px; padding: .6rem .75rem; margin: .4rem 0; font-size: .92rem; }
+.research .links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.research .links a { font-size: .82rem; font-weight: 700; background: #fff; border: 1px solid var(--slate3); border-radius: 99px; padding: .15rem .6rem; text-decoration: none; }
+.decision .step { margin: .5rem 0 .2rem; }
+.scoring { margin-top: .7rem; font-size: .85rem; }
+.scoring summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+.scoring ul { padding-left: 1.1rem; margin: .4rem 0 0; }

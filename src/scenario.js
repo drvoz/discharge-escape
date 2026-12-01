@@ -81,6 +81,8 @@ export const ROUNDS = {
         id: 'home',
         role: 'navigator',
         prompt: 'Where does Darnell get primary care within 7 days?',
+        research: "Which Peoria clinics take uninsured patients on a sliding fee, and how fast can a new patient be seen?",
+        links: [{ label: "Heartland Health Services", url: "https://www.google.com/search?q=Heartland+Health+Services+Peoria+new+patient+sliding+fee" }, { label: "Clinics near 61605", url: "https://www.google.com/maps/search/community+health+center+near+61605+Peoria+IL" }],
         options: [
           {
             id: 'fqhc',
@@ -123,6 +125,8 @@ export const ROUNDS = {
         id: 'transit',
         role: 'navigator',
         prompt: 'How does he get from 61605 to that first visit?',
+        research: "Name the CityLink route, the stop near Krause Ave & Griswold St, and the fare.",
+        links: [{ label: "CityLink routes", url: "https://www.google.com/search?q=CityLink+Peoria+bus+routes+schedule" }, { label: "Transit directions", url: "https://www.google.com/maps/search/Krause+Ave+and+Griswold+St+Peoria+IL" }],
         options: [
           {
             id: 'citylink',
@@ -161,6 +165,8 @@ export const ROUNDS = {
         id: 'oralmeds',
         role: 'pharmacy',
         prompt: 'Where does he fill lisinopril and metformin ER?',
+        research: "Compare cash prices for a 30-day supply. Does choosing a medical home first change the price?",
+        links: [{ label: "GoodRx: lisinopril", url: "https://www.google.com/search?q=GoodRx+lisinopril+20+mg+Peoria" }, { label: "GoodRx: metformin ER", url: "https://www.google.com/search?q=GoodRx+metformin+ER+1000+mg+Peoria" }],
         options: [
           {
             id: '340b',
@@ -208,6 +214,8 @@ export const ROUNDS = {
         id: 'teaching',
         role: 'clinician',
         prompt: 'What is the single most important teaching point before he leaves tonight?',
+        research: "He is going home alone on insulin for the first time. What could hurt him tonight?",
+        links: [{ label: "Hypoglycemia basics", url: "https://www.google.com/search?q=hypoglycemia+15-15+rule+ADA" }],
         options: [
           {
             id: 'hypo',
@@ -254,6 +262,8 @@ export const ROUNDS = {
         id: 'insulin',
         role: 'pharmacy',
         prompt: 'Fix the budget: how does Darnell get his insulin and needles?',
+        research: "Find a way to get insulin plus needles that leaves room in $45 for everything else.",
+        links: [{ label: "340B at FQHCs", url: "https://www.google.com/search?q=340B+pharmacy+FQHC+insulin+uninsured" }, { label: "$35 insulin programs", url: "https://www.google.com/search?q=insulin+glargine+$35+cash+price+program" }, { label: "Store-brand NPH", url: "https://www.google.com/search?q=ReliOn+NPH+insulin+vial+price" }],
         options: [
           {
             id: '340b',
@@ -302,6 +312,8 @@ export const ROUNDS = {
         id: 'supplies',
         role: 'pharmacy',
         prompt: 'Glucose meter, 60 test strips and lancets?',
+        research: "Price a meter and 60 strips. Can his clinic supply them?",
+        links: [{ label: "Store-brand meter + strips", url: "https://www.google.com/search?q=ReliOn+glucose+meter+test+strips+price" }],
         options: [
           {
             id: 'fqhc',
@@ -343,6 +355,8 @@ export const ROUNDS = {
         id: 'storage',
         role: 'clinician',
         prompt: 'Fix the storage: what do you tell Darnell about the insulin in his 48–55°F fridge?',
+        research: "Look up the in-use storage rules on the insulin's label: temperature range and how many days it lasts once opened.",
+        links: [{ label: 'Insulin storage (FDA)', url: 'https://www.google.com/search?q=FDA+insulin+storage+room+temperature+28+days' }],
         options: [
           {
             id: 'keep',
@@ -391,6 +405,8 @@ export const ROUNDS = {
         id: 'appointment',
         role: 'navigator',
         prompt: 'Save his job and his appointment.',
+        research: "Find a clinic site with morning hours and a bus trip that gets him to East Peoria before 2:30 PM.",
+        links: [{ label: "Heartland sites and hours", url: "https://www.google.com/search?q=Heartland+Health+Services+Peoria+locations+hours" }, { label: "Peoria to East Peoria by bus", url: "https://www.google.com/maps/search/East+Peoria+IL+from+Peoria+IL+transit" }],
         options: [
           {
             id: 'morning',
@@ -432,6 +448,8 @@ export const ROUNDS = {
         id: 'food',
         role: 'navigator',
         prompt: 'Solve food access with $12 left this week.',
+        research: "Name a pantry or produce distribution he can reach by bus, with hours that fit his mornings.",
+        links: [{ label: "Food pantries near 61605", url: "https://www.google.com/maps/search/food+pantry+near+61605+Peoria+IL" }, { label: "Peoria Friendship House", url: "https://www.google.com/search?q=Peoria+Friendship+House+food+pantry+hours" }],
         options: [
           {
             id: 'pantry',
@@ -471,6 +489,8 @@ export const ROUNDS = {
         id: 'diet',
         role: 'clinician',
         prompt: 'What diet guidance actually fits his life?',
+        research: "What can he really eat from a pantry and $12 a week that is low in sodium and carbs?",
+        links: [{ label: "Diabetes plate method", url: "https://www.google.com/search?q=diabetes+plate+method+ADA" }, { label: "Low-sodium canned foods", url: "https://www.google.com/search?q=rinse+canned+beans+reduce+sodium" }],
         options: [
           {
             id: 'plate',
@@ -508,6 +528,21 @@ export const ROUNDS = {
     ],
   },
 };
+
+// Shown to students before and during the game.
+export const HOW_TO_PLAY = [
+  { title: 'Read the case', body: 'Darnell was just discharged from the ED. Your team plans his next 30 days.' },
+  { title: 'Research', body: 'Each round asks questions about real Peoria resources. Use your phone or laptop: bus routes, clinics, pharmacy prices, pantries.' },
+  { title: 'Decide together', body: 'Every question belongs to one role. Talk it through as a team; the student with that role picks the answer and locks it in.' },
+  { title: 'Justify it', body: 'In the note, name the exact clinic, bus route, hours or price you found. The facilitator gives bonus points for specifics.' },
+  { title: 'Stay under $45', body: 'Every choice costs money and changes his risk of returning to the ED. Unsafe choices lose points.' },
+];
+
+export const SCORING_TEXT = [
+  'Each answer earns points; unsafe answers lose points.',
+  '+25 if you answer every question, stay at $45 or less, and get no red flags.',
+  'Up to +10 a round from the facilitator for naming exact resources.',
+];
 
 // Free-text prompts collected during the readout phase. Facilitator awards
 // the readout bonus after reading them.

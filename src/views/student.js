@@ -1,5 +1,5 @@
 import { esc, $, patch, header, money, phaseById, phaseIndex, countdown, ticker, toast, riskClass, FLAG_LABEL } from '../ui.js';
-import { PATIENT, ROLES, ROUNDS, PHASES, BUDGET, READOUT_PROMPTS, PEARLS } from '../scenario.js';
+import { PATIENT, ROLES, ROUNDS, PHASES, BUDGET, READOUT_PROMPTS, PEARLS, HOW_TO_PLAY, SCORING_TEXT } from '../scenario.js';
 import { computeTeam, resolveOption } from '../scoring.js';
 import { TEAM_IDS, DEFAULT_TEAM_NAMES } from '../config.js';
 
@@ -70,6 +70,7 @@ export function renderStudent(app, be, code) {
     main.__html = null;
     main.innerHTML = `<form class="card narrow" id="joinform">
       <h2 class="bar">Join a team</h2>
+      <p>Your team of three will plan 30 days of care for a patient just discharged from a Peoria ED, on $45 a month. Pick a team and a role; you'll see how to play next.</p>
       <label>Your name<input name="name" maxlength="40" required value="${esc(name)}" /></label>
       <fieldset><legend>Team</legend><div class="team-pick" id="teams"></div></fieldset>
       <fieldset><legend>Your role</legend><div class="role-pick" id="roles"></div></fieldset>
@@ -123,7 +124,7 @@ export function renderStudent(app, be, code) {
     patch($('#phead', main), `
       <div><span class="eyebrow">${esc(teamName(m.team))} · ${esc(ROLES[m.role]?.name)}</span>
         <h1 class="phase-title">${esc(p.title)}</h1></div>
-      <div class="head-right"><span class="timer" id="timer"></span>
+      <div class="head-right">${p.minutes ? '<span class="small muted">time left</span>' : ''}<span class="timer" id="timer"></span>
         <button class="btn ghost small" id="editme">Change role</button></div>`);
     $('#editme', main).onclick = () => { st.editing = true; main.innerHTML = ''; main.__html = null; render(); };
   }
@@ -142,6 +143,7 @@ export function renderStudent(app, be, code) {
         <div class="stat-row"><div><b>${r.answered}/${r.total}</b><span>decisions</span></div><div><b>${r.score}</b><span>score</span></div></div>
         ${r.flags.length ? `<div class="flags">${r.flags.map((f) => `<span class="flag">${FLAG_LABEL[f] || f}</span>`).join('')}</div>` : ''}
         ${r.escaped ? '<div class="escaped">ESCAPED · +25</div>' : ''}
+        <details class="scoring"><summary>How scoring works</summary><ul>${SCORING_TEXT.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>
       </div>
       <div class="card">
         <h3 class="mini">Your team</h3>
@@ -150,6 +152,10 @@ export function renderStudent(app, be, code) {
       <details class="card casefile" ${phaseIndex(st.session.phase) <= phaseIndex('brief') ? 'open' : ''}>
         <summary>Case file · ${esc(PATIENT.name)}</summary>${caseFile()}
       </details>`);
+  }
+
+  function howTo() {
+    return `<ol class="howto">${HOW_TO_PLAY.map((h, i) => `<li><span class="num-circle">${i + 1}</span><div><b>${esc(h.title)}</b><span>${esc(h.body)}</span></div></li>`).join('')}</ol>`;
   }
 
   function caseFile() {
@@ -168,12 +174,15 @@ export function renderStudent(app, be, code) {
     }
     if (p.kind === 'lobby') {
       return patch(stage, `<div class="card"><h2 class="bar">You're in, ${esc(m.name)}.</h2>
-        <p>Waiting for the facilitator to start. Find your teammates and sit together.</p>
+        <p><b>Waiting for the facilitator to start.</b> Sit with your teammates. Here's how the game works:</p>
+        ${howTo()}
+        <h3 class="mini">The three roles</h3>
         <div class="roles-explain">${Object.values(ROLES).map((r) => `<div><b>${r.name}</b><span>${r.blurb}</span></div>`).join('')}</div></div>`);
     }
     if (p.kind === 'brief') {
       return patch(stage, `<div class="card mission"><span class="eyebrow">MISSION</span><h2>${esc(PATIENT.mission)}</h2></div>
-        <div class="card">${caseFile()}<p class="muted small">You may use live web tools: Google Maps transit layer, GoodRx, the Heartland Health Services website, Peoria County resources.</p></div>`);
+        <div class="card"><h3 class="mini">Right now: read the case together</h3><p>Round 1 opens in a few minutes. Read Darnell's case below as a team, then get your phones or laptops ready for research.</p>${howTo()}</div>
+        <div class="card"><h3 class="mini">Case file</h3>${caseFile()}<p class="muted small">You may use live web tools: Google Maps transit layer, GoodRx, the Heartland Health Services website, Peoria County resources.</p></div>`);
     }
     if (p.kind === 'round') return renderRound(stage, p.id, m);
     if (p.kind === 'readout') return renderReadout(stage, m);
@@ -186,6 +195,7 @@ export function renderStudent(app, be, code) {
       stage.innerHTML = `<div class="round">
         ${round.envelope ? `<div class="envelope card"><span class="eyebrow red">${esc(round.envelope)} · READ ALOUD TO YOUR TEAM</span><p>${esc(round.intro)}</p></div>`
           : `<div class="card intro"><p>${esc(round.intro)}</p></div>`}
+        <div class="card tasks" id="tasks"></div>
         ${round.decisions.map((d) => `<div class="dec" data-dec="${d.id}"></div>`).join('')}
         <div id="earlier"></div></div>`;
       stage.onchange = onStageInput;
@@ -194,6 +204,7 @@ export function renderStudent(app, be, code) {
     }
     const picks = Object.fromEntries(st.decisions.map((d) => [d.decisionId, d.optionId]));
     const mates = teammates(m.team);
+    patch($('#tasks', stage), taskPanel(round, m, mates));
     for (const d of round.decisions) {
       const el = stage.querySelector(`[data-dec="${d.id}"]`);
       patch(el, decisionCard(d, m, mates, picks));
@@ -209,10 +220,39 @@ export function renderStudent(app, be, code) {
       }).join('')).join('')}</details>` : '');
   }
 
+  function isMine(d, m, mates) {
+    return d.role === m.role || !mates.some((x) => x.role === d.role);
+  }
+
+  function taskPanel(round, m, mates) {
+    const done = (d) => st.decisions.some((x) => x.decisionId === d.id);
+    const mine = round.decisions.filter((d) => isMine(d, m, mates));
+    const left = round.decisions.filter((d) => !done(d)).length;
+    const head = left === 0
+      ? '<b>Round complete.</b> All answers are locked. Wait for the facilitator to open the next round.'
+      : mine.some((d) => !done(d))
+        ? `<b>Your job:</b> research, talk with your team, then lock in the ${mine.filter((d) => !done(d)).length === 1 ? 'question' : `${mine.filter((d) => !done(d)).length} questions`} marked <span class="you">YOU</span>. Help your teammates with theirs.`
+        : '<b>Your job:</b> help your teammates research and decide the questions below. They lock them in.';
+    return `<h3 class="mini">This round · ${round.decisions.length - left} of ${round.decisions.length} locked</h3>
+      <p>${head}</p>
+      <ol class="tasklist">${round.decisions.map((d) => {
+        const owner = mates.filter((x) => x.role === d.role).map((x) => x.name).join(', ');
+        const me2 = isMine(d, m, mates);
+        return `<li class="${done(d) ? 'ok' : ''}"><a href="#" data-jump="${d.id}">${esc(d.prompt)}</a>
+          <span class="who">${done(d) ? '✓ locked' : me2 ? '<span class="you">YOU</span>' : esc(owner || ROLES[d.role].name)}</span></li>`;
+      }).join('')}</ol>`;
+  }
+
+  function research(d) {
+    if (!d.research) return '';
+    return `<div class="research"><b>Research:</b> ${esc(d.research)}
+      ${(d.links || []).length ? `<div class="links">${d.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}</div>`;
+  }
+
   function decisionCard(d, m, mates, picks) {
     const committed = st.decisions.find((x) => x.decisionId === d.id);
     const owners = mates.filter((x) => x.role === d.role);
-    const mine = d.role === m.role || owners.length === 0;
+    const mine = isMine(d, m, mates);
     const roleName = ROLES[d.role].name;
     const ownerTxt = owners.length ? owners.map((o) => esc(o.name)).join(', ') : 'unclaimed — anyone can cover';
     if (committed) {
@@ -231,8 +271,10 @@ export function renderStudent(app, be, code) {
     }
     const dr = drafts[d.id] || {};
     return `<div class="card decision ${mine ? 'mine' : ''}">
-      <div class="dec-top"><span class="role-tag ${d.role}">${roleName}</span><span class="small muted">${mine ? 'Your call' : `${ownerTxt} decides`}</span></div>
+      <div class="dec-top"><span class="role-tag ${d.role}">${roleName}</span>${mine ? '<span class="you">YOU LOCK THIS IN</span>' : `<span class="small muted">${ownerTxt} locks this in</span>`}</div>
       <h3>${esc(d.prompt)}</h3>
+      ${research(d)}
+      <p class="step small">${mine ? '<b>Then choose</b> the best option, explain it in the note, and press Commit.' : '<b>Then tell your teammate</b> which option you think is best and why.'}</p>
       <div class="options">${d.options.map((o) => `
         <label class="opt ${dr.optionId === o.id ? 'on' : ''}"><input type="radio" name="opt-${d.id}" value="${o.id}" ${dr.optionId === o.id ? 'checked' : ''} ${mine ? '' : 'disabled'}/>
         <span>${esc(o.label)}</span></label>`).join('')}</div>
@@ -241,7 +283,7 @@ export function renderStudent(app, be, code) {
         <div class="dec-actions">${dr.confirm
           ? `<span class="small">Locks for the whole team. Sure?</span><button class="btn ghost small" data-cancel="${d.id}">Back</button><button class="btn primary small" data-confirm="${d.id}">Lock it in</button>`
           : `<button class="btn primary small" data-commit="${d.id}" ${dr.optionId ? '' : 'disabled'}>Commit</button>`}</div>`
-        : '<p class="small muted">Discuss with your team — the role owner locks it in.</p>'}
+        : `<p class="small muted">Only ${ownerTxt} can lock this one in. You'll see the result here when they do.</p>`}
     </div>`;
   }
 
@@ -257,6 +299,8 @@ export function renderStudent(app, be, code) {
   }
 
   async function onStageClick(e) {
+    const j = e.target.closest('[data-jump]');
+    if (j) { e.preventDefault(); main.querySelector(`[data-dec="${j.dataset.jump}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const b = e.target.closest('button');
     if (!b) return;
     const set = (id, v) => { drafts[id] = { ...(drafts[id] || {}), confirm: v }; render(); };
